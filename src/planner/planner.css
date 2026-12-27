@@ -1,0 +1,2047 @@
+/* The atlas on the home page: a navigator's book with a tan sewn back and blue boards
+   stamped in silver, on a walnut pegboard under a lamp. The pictures come from tools/.
+   Sizes inside .pl-book are the pages' own pixels; the whole book is scaled with `zoom`.
+   .pl-one shows one page at a time (phones and tablets); .pl-pad is the same paper in
+   normal flow, for windows too low to hold a page. */
+
+.pl {
+  --pen: #274a73; /* fountain-pen ink */
+  --tone-sea: #8fb0bd;
+  --tone-sand: #dcc38d;
+  --tone-clay: #d08a68;
+  --tone-slate: #a3b1a6;
+  --t-body: 18.5px;
+  --t-small: 16.5px;
+  --t-label: 17px;
+  --ph: 700px; /* height of a page */
+}
+.pl-tone-sea {
+  --tone: var(--tone-sea);
+}
+.pl-tone-sand {
+  --tone: var(--tone-sand);
+}
+.pl-tone-clay {
+  --tone: var(--tone-clay);
+}
+.pl-tone-slate {
+  --tone: var(--tone-slate);
+}
+.pl-tone-red {
+  --tone: var(--red);
+}
+
+/* the strip behind the scrollbar belongs to the wall too */
+html:has(.pl) {
+  background: #3a2418;
+  scrollbar-color: #9a7252 #2c1a11;
+}
+
+/* ----------------------------------------------------------- the wall */
+
+.pl-desk {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #4c3022;
+}
+/* the place changes at once and the paper glides after it, see steer.ts */
+html:has(.pl-scroll) {
+  scroll-behavior: auto;
+}
+.pl-scroll .pl-stage {
+  touch-action: pinch-zoom; /* a finger turns the pages */
+}
+/* walnut; the holes are 34px apart (30 x 20 in the picture) */
+.pl-wall {
+  position: absolute;
+  inset: -136px; /* it moves while the book comes closer, and must still reach every edge */
+  background: url('../assets/atlas/wall.webp') var(--hx, 0px) var(--hy, 0px) / 1020px 680px;
+}
+.pl-lamp {
+  position: absolute;
+  inset: 0;
+  background: url('../assets/atlas/lamp.webp') 0 0 / 100% 100%;
+}
+
+/* --------------------------------------- the pegboard before it opens */
+
+.pl-board {
+  position: absolute;
+  inset: 64px 0 0;
+  display: flex;
+  flex-direction: column;
+  max-width: clamp(1200px, 76vw, 1560px);
+  margin: 0 auto;
+  --air: clamp(20px, 6svh, 72px); /* above the book and below the labels */
+  padding: calc(var(--air) - 14px) 34px var(--air);
+  --em: min(1.02vw, 1.52svh, 15.6px); /* one unit of the 3D models */
+}
+.pl-board-top {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  align-items: end;
+  min-height: 0;
+}
+.pl-intro {
+  align-self: center;
+}
+.pl-intro-hi {
+  display: block;
+  font-family: var(--font-hand);
+  font-size: clamp(28px, min(3.3vw, 5.6svh), 52px);
+  line-height: 1.1;
+  color: #f0cfa0;
+  text-shadow: 0 1px 5px rgb(20 10 4 / 0.6);
+}
+.pl-intro-name {
+  display: block;
+  margin: 0 0 0.24em -0.03em;
+  font-family: var(--font-display);
+  font-size: clamp(60px, min(9.6vw, 17.5svh), 156px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: #f5ecd9;
+  text-shadow: 0 0.012em 0.03em rgb(20 10 4 / 0.6);
+}
+/* small words sit on slips of paper, so the holes don't run through them */
+.pl-chip {
+  display: inline-block;
+  padding: 0.2em 0.75em 0.36em;
+  font-family: var(--font-label);
+  font-size: 17px;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--ink);
+  background: url('../assets/atlas/chart.webp') 0 0 / 256px;
+  border-radius: 1px;
+  box-shadow:
+    0 1px 1px rgb(20 10 4 / 0.5),
+    0 8px 12px -5px rgb(20 10 4 / 0.75);
+}
+.pl-intro .pl-chip {
+  font-size: clamp(16px, 1.5vw, 21px);
+}
+/* held by a nickel tack */
+.pl-pinned {
+  position: relative;
+  padding-top: 0.75em;
+}
+.pl-pinned::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  width: 18px;
+  height: 18px;
+  translate: -50% 0;
+  background: url('../assets/atlas/tack.webp') 0 0 / 100% 100%;
+  filter: drop-shadow(1px 4px 3px rgb(20 10 4 / 0.6));
+}
+/* the book stands here; its size on the board is the size of this box */
+.pl-ledge {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: 100%;
+}
+.pl-stand {
+  position: relative;
+  align-self: flex-end;
+  height: calc(100% - 17px);
+  margin-bottom: 17px;
+  aspect-ratio: 620 / 732;
+}
+.pl-slot {
+  display: block;
+  height: 100%;
+}
+.pl-ledge-bar {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: calc(100% + 84px);
+  height: 17px;
+  translate: -50% 0;
+  background: url('../assets/atlas/ledge.webp') 50% 0 / 760px 100%;
+  border-radius: 2px 2px 3px 3px;
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.5),
+    0 20px 18px -7px rgb(14 7 3 / 0.8);
+}
+.pl-note {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.25em;
+  font-family: var(--font-hand);
+  font-size: 23px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--pen);
+}
+.pl-note svg {
+  width: 0.85em;
+  height: 1.3em;
+}
+.pl-cue {
+  position: absolute;
+  right: calc(100% + 26px);
+  bottom: 8px;
+  padding: 0.7em 0.6em 0.4em;
+  rotate: -3deg;
+  background: url('../assets/atlas/chart.webp') 40px 90px / 256px;
+  box-shadow:
+    0 1px 1px rgb(20 10 4 / 0.5),
+    0 9px 12px -5px rgb(20 10 4 / 0.75);
+}
+.pl-pegs-room {
+  display: flex;
+  justify-content: center;
+  padding-top: 5.4svh;
+}
+.pl-pegs {
+  display: flex;
+  font-size: min(var(--em), var(--col, 170px) / 13.9);
+}
+.pl-pegs li {
+  width: var(--col, 170px);
+}
+.pl-pegs a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.pl-hang {
+  position: relative;
+  display: block;
+  width: 14em;
+  height: 17.9em;
+}
+.pl-hook-at,
+.pl-swing {
+  position: absolute;
+  left: 50%;
+  top: 2.2em;
+  width: 0;
+  height: 0;
+}
+.pl-hook-at {
+  top: 0.6em; /* the hook goes into the board here */
+}
+.pl-swing {
+  animation: pl-sway 2.6s ease-out 1 both;
+  transition: rotate 360ms var(--ease-out);
+}
+.pl-pegs li:nth-child(even) .pl-swing {
+  animation-delay: 90ms;
+}
+.pl-pegs a:hover .pl-swing {
+  rotate: -5deg;
+}
+@keyframes pl-sway {
+  0% {
+    transform: rotate(7deg);
+  }
+  22% {
+    transform: rotate(-4.5deg);
+  }
+  44% {
+    transform: rotate(2.6deg);
+  }
+  66% {
+    transform: rotate(-1.3deg);
+  }
+  84% {
+    transform: rotate(0.5deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.pl-pegs a:hover .pl-chip {
+  background-color: #b9d3df;
+  background-blend-mode: multiply;
+}
+.peg-hook,
+.obj {
+  position: absolute;
+  max-width: none;
+}
+.peg-hook {
+  z-index: 3;
+  filter: drop-shadow(0.2em 0.35em 0.25em rgb(16 8 3 / 0.75));
+}
+.obj {
+  filter: drop-shadow(0.08em 0.14em 0.1em rgb(16 8 3 / 0.6)) drop-shadow(0.6em 1.1em 0.8em rgb(16 8 3 / 0.55));
+}
+.pl-board :focus-visible {
+  outline-color: #cfe6ff;
+}
+
+/* ------------------------------------------------- the scrolling stage */
+
+.pl-scroll {
+  position: relative;
+}
+.pl-place {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  pointer-events: none;
+  visibility: hidden;
+}
+.pl-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.pl-fit {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 0;
+}
+/* before the first measurement: closed, in the middle */
+.pl-book {
+  position: relative;
+  width: 1176px;
+  height: 700px;
+  margin: 0 auto;
+  transform: translateX(-302px);
+  transform-origin: 882px 350px;
+}
+.pl-fit,
+.pl-book {
+  pointer-events: none;
+}
+.pl-book > * {
+  pointer-events: auto;
+}
+
+/* the inside of the boards */
+.pl-half {
+  position: absolute;
+  top: -16px;
+  bottom: -16px;
+  width: 604px;
+  background: url('../assets/atlas/leather.webp') 0 0 / 210px #182a49;
+  box-shadow:
+    0 2px 3px rgb(16 8 3 / 0.55),
+    0 30px 44px -12px rgb(16 8 3 / 0.8);
+}
+/* the leather turned in over the boards, with a silver line */
+.pl-half::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1.4px solid #aab6c4;
+}
+.pl-half-left::before {
+  right: 0;
+  border-right: 0;
+}
+.pl-half-right::before {
+  left: 0;
+  border-left: 0;
+}
+.pl-half-left {
+  left: -16px;
+  border-radius: 6px 0 0 6px;
+  transform-origin: 604px 50%;
+}
+.pl-half-right {
+  right: -16px;
+  border-radius: 0 6px 6px 0;
+}
+/* the edges of the sheets underneath */
+.pl-stack-edge i {
+  --o: calc(var(--n) * 2.1px);
+  position: absolute;
+  top: calc(16px + var(--n) * 0.7px);
+  bottom: calc(16px - var(--n) * 0.7px);
+  width: 570px;
+  background: #ded3b8;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 0.5px rgb(70 56 34 / 0.75),
+    0 1px 2px rgb(16 12 8 / 0.45);
+  z-index: calc(9 - var(--n));
+  opacity: 0;
+  transition: opacity 260ms;
+}
+.pl-stack-edge i.is-there {
+  opacity: 1;
+}
+.pl-half-left i {
+  left: calc(15px - var(--o));
+}
+.pl-half-right i {
+  right: calc(15px - var(--o));
+}
+/* where the sheets are sewn together: a crease and four long stitches */
+.pl-fold {
+  position: absolute;
+  left: 588px;
+  top: 0;
+  z-index: 40;
+  width: 3px;
+  height: var(--ph);
+  translate: -50% 0;
+  background:
+    linear-gradient(90deg, transparent 20%, #f4ecd6 20% 80%, transparent 80%) 0 calc(var(--ph) * 0.1) / 3px
+      calc(var(--ph) * 0.14) no-repeat,
+    linear-gradient(90deg, transparent 20%, #f4ecd6 20% 80%, transparent 80%) 0 calc(var(--ph) * 0.35) / 3px
+      calc(var(--ph) * 0.14) no-repeat,
+    linear-gradient(90deg, transparent 20%, #f4ecd6 20% 80%, transparent 80%) 0 calc(var(--ph) * 0.61) / 3px
+      calc(var(--ph) * 0.14) no-repeat,
+    linear-gradient(90deg, transparent 20%, #f4ecd6 20% 80%, transparent 80%) 0 calc(var(--ph) * 0.86) / 3px
+      calc(var(--ph) * 0.04) no-repeat,
+    rgb(40 28 16 / 0.55);
+}
+.pl-book > .pl-fold {
+  pointer-events: none;
+}
+
+/* ----------------------------------------------------------- the pages */
+
+.pl-page {
+  position: absolute;
+  top: 0;
+  width: 588px;
+  height: 700px;
+  visibility: hidden;
+  outline: none;
+  background: var(--sheet) url('../assets/atlas/leaf-left.webp') 0 0 / 100% 100%;
+  box-shadow: 0 0 0 0.5px rgb(60 48 30 / 0.55);
+}
+.pl-page-left {
+  left: 0;
+  border-radius: 4px 0 0 4px;
+  transform-origin: 100% 50%;
+}
+.pl-page-right {
+  left: 588px;
+  border-radius: 0 4px 4px 0;
+  transform-origin: 0 50%;
+  background-image: url('../assets/atlas/leaf-right.webp');
+}
+.pl-page-end {
+  background: #14233f url('../assets/atlas/night.webp') 0 0 / 100% 100%;
+}
+/* the scale round a sea chart */
+.pl-frame {
+  position: absolute;
+  inset: 17px 17px 17px 32px;
+  border: 34px solid transparent;
+  border-image: url('../assets/atlas/frame-ink.webp') 120 / 34px round;
+  pointer-events: none;
+}
+.pl-page-left .pl-frame {
+  inset: 17px 32px 17px 17px;
+}
+.pl-page-end .pl-frame {
+  display: none;
+}
+/* the paper bends down towards the fold */
+.pl-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 96px;
+  background: linear-gradient(
+    90deg,
+    rgb(42 30 18 / 0.56),
+    rgb(52 38 22 / 0.26) 14%,
+    rgb(60 46 28 / 0.1) 42%,
+    transparent
+  );
+  pointer-events: none;
+}
+.pl-page-left::before {
+  left: auto;
+  right: 0;
+  scale: -1 1;
+}
+.pl-body {
+  position: absolute;
+  inset: 46px 50px 46px 66px;
+}
+.pl-page-left .pl-body {
+  inset: 46px 66px 46px 50px;
+}
+.pl-page-plate .pl-body {
+  inset: 33px 33px 33px 48px;
+}
+.pl-page-left.pl-page-plate .pl-body {
+  inset: 33px 48px 33px 33px;
+}
+.pl-page-left.pl-page-end .pl-body {
+  inset: 0;
+}
+.pl-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #17100a, rgb(26 18 10 / 0.66) 32%, rgb(26 18 10 / 0.36));
+  opacity: 0;
+  will-change: opacity;
+  pointer-events: none;
+}
+.pl-page-left .pl-shade {
+  background: linear-gradient(270deg, #17100a, rgb(26 18 10 / 0.66) 32%, rgb(26 18 10 / 0.36));
+}
+/* the number interrupts the scale, like a degree on a chart */
+.pl-number {
+  position: absolute;
+  left: calc(50% + 7.5px);
+  bottom: 15.5px;
+  width: 46px;
+  height: 15px;
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 13px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--sheet);
+  border-inline: 1.4px solid var(--ink);
+  pointer-events: none;
+}
+.pl-page-left .pl-number {
+  left: calc(50% - 7.5px);
+}
+.pl-page-end .pl-number {
+  display: none;
+}
+
+/* a corner turned up, to turn the page with */
+.pl-corner {
+  position: absolute;
+  bottom: 0;
+  width: 58px;
+  height: 58px;
+  cursor: pointer;
+}
+.pl-corner::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  transition:
+    width 260ms var(--ease-out),
+    height 260ms var(--ease-out);
+}
+.pl-corner:hover::before {
+  width: 50px;
+  height: 50px;
+}
+.pl-page-right .pl-corner {
+  right: 0;
+}
+.pl-page-right .pl-corner::before {
+  right: 0;
+  border-radius: 5px 0 0;
+  background: linear-gradient(135deg, #fbf7ea 6%, #e8dfc6 40%, #c3b593 49%, #b2a37f 50%, #ddd1b2);
+  box-shadow: -3px -3px 6px -2px rgb(40 30 18 / 0.5);
+}
+.pl-page-left .pl-corner {
+  left: 0;
+}
+.pl-page-left .pl-corner::before {
+  left: 0;
+  border-radius: 0 5px 0 0;
+  background: linear-gradient(225deg, #fbf7ea 6%, #e8dfc6 40%, #c3b593 49%, #b2a37f 50%, #ddd1b2);
+  box-shadow: 3px -3px 6px -2px rgb(40 30 18 / 0.5);
+}
+
+/* ---------------------------------------------------------- index tabs */
+
+.pl-tab {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 58px;
+  visibility: hidden;
+  color: var(--ink);
+  background: url('../assets/atlas/chart.webp') 0 0 / 256px var(--tone);
+  background-blend-mode: multiply;
+  box-shadow:
+    0 0 0 0.5px rgb(22 35 58 / 0.65),
+    0 2px 5px rgb(16 8 3 / 0.5);
+  transition: translate 300ms var(--ease-out);
+}
+.pl-tab span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 100%;
+  padding-right: 4px;
+  font-family: var(--font-label);
+  font-size: 15.5px;
+  line-height: 1;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+.pl-tab-right {
+  left: 1160px;
+  border-radius: 0 3px 3px 0;
+  transform-origin: -572px calc(350px - var(--y));
+}
+.pl-tab-left {
+  left: -42px;
+  justify-content: flex-start;
+  border-radius: 3px 0 0 3px;
+  transform-origin: 630px calc(350px - var(--y));
+}
+.pl-tab-left span {
+  rotate: 180deg;
+}
+/* closed, the cover reaches further out than the pages */
+.is-shut .pl-tab-right {
+  translate: 15px;
+}
+.pl-tab:hover {
+  filter: brightness(1.08);
+}
+.pl-tab.is-current::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 4px;
+  background: var(--red);
+  border-radius: 0 3px 3px 0;
+}
+.pl-tab-left.is-current::after {
+  inset: 0 auto 0 0;
+  border-radius: 3px 0 0 3px;
+}
+.pl-tab:focus-visible {
+  outline-offset: -4px;
+}
+
+/* ------------------------------------------------------ the front cover */
+
+.pl-cover {
+  position: absolute;
+  z-index: 60;
+  cursor: pointer;
+  left: 572px;
+  top: -16px;
+  bottom: -16px;
+  width: 620px;
+  border-radius: 5px;
+  transform-origin: 16px 50%;
+  box-shadow:
+    0 2px 3px rgb(16 8 3 / 0.6),
+    0 30px 44px -12px rgb(16 8 3 / 0.85);
+}
+.pl-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border-radius: inherit;
+}
+
+/* ----------------------------------------------------------- the pager */
+
+.pl-pager {
+  position: absolute;
+  left: 50%;
+  bottom: 17px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  translate: -50% 0;
+  background:
+    linear-gradient(#05070b, #131a26 22%, #0c111b) padding-box,
+    linear-gradient(168deg, #f4f6f8, #a7afb8 26%, #6f7882 52%, #cfd5db 78%, #87909a) border-box;
+  border: 4px solid transparent;
+  border-radius: 7px;
+  box-shadow:
+    0 0 0 1px #3a424c,
+    0 11px 18px -5px rgb(12 6 2 / 0.9);
+  transition:
+    translate 420ms var(--ease-out),
+    visibility 420ms;
+  /* below the window, but painted: it has nothing to prepare when it slides in */
+  will-change: translate;
+}
+.is-shut .pl-pager {
+  translate: -50% 78px;
+}
+/* behind a phone's address bar there is more window */
+.pl-one.is-shut .pl-pager {
+  visibility: hidden;
+}
+.pl-pager button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 38px;
+  color: #dbe8f5;
+  cursor: pointer;
+}
+.pl-pager button:hover:not([aria-disabled='true']) {
+  background: rgb(170 205 242 / 0.18);
+}
+.pl-pager button[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+.pl-pager :focus-visible {
+  outline-color: #cfe6ff;
+  outline-offset: -3px;
+}
+.pl-led {
+  display: block;
+  filter: drop-shadow(0 0 3px rgb(110 175 255 / 0.8));
+}
+
+/* -------------------------------------------------------------- writing */
+
+.pl-heading {
+  font-family: var(--font-display);
+  font-size: 52px;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.pl-text {
+  font-size: var(--t-body);
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+.pl-lead {
+  margin-top: 10px;
+  font-size: calc(var(--t-body) + 3px);
+  line-height: 1.38;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.pl-context,
+.pl-inside,
+.pl-label {
+  font-family: var(--font-label);
+  font-size: var(--t-label);
+  line-height: 1.4;
+  color: var(--red);
+}
+.pl-inside {
+  font-size: calc(var(--t-label) + 3px);
+}
+.pl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* hello: the title in the middle of the sky */
+.pl-hello {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.pl-title {
+  width: 7.4em;
+  margin-bottom: 18px;
+  font-family: var(--font-display);
+  font-size: 55px;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  color: #f5eedd;
+  text-wrap: balance;
+}
+.pl-title em {
+  color: #f1bd94;
+}
+.pl-hello .pl-text {
+  max-width: 17em;
+  color: #dde5ee;
+  text-wrap: balance;
+}
+.pl-hello .pl-actions {
+  justify-content: center;
+  margin-top: 20px;
+}
+.pl-hello .btn {
+  height: 44px;
+  padding: 0 16px 3px;
+  outline-offset: 3px;
+}
+.pl-hello .btn-primary {
+  color: var(--ink);
+  background: #f1ead8;
+  outline: 0;
+  box-shadow: 0 4px 10px rgb(4 8 18 / 0.5);
+}
+.pl-hello .btn-primary:hover {
+  background: #fff;
+  filter: none;
+}
+.pl-hello .btn-ghost {
+  color: #f1ead8;
+  background: rgb(20 35 63 / 0.7);
+  border-color: rgb(241 234 216 / 0.55);
+}
+.pl-hello .btn-ghost:hover {
+  background: #223a63;
+}
+.pl-hello .btn:focus-visible {
+  outline: 2px solid #f1bd94;
+}
+
+/* the contents page */
+.pl-index {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+}
+.pl-index-top {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-bottom: 14px;
+}
+.pl-chart {
+  position: relative;
+  flex: none;
+  width: 196px;
+  padding: 8px 8px 0;
+  rotate: -2deg;
+  background: #fbf7ea;
+  box-shadow:
+    0 1px 2px rgb(40 30 18 / 0.45),
+    0 9px 16px -3px rgb(40 30 18 / 0.45);
+}
+.pl-chart::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -8px;
+  width: 19px;
+  height: 19px;
+  translate: -50% 0;
+  background: url('../assets/atlas/tack.webp') 0 0 / 100% 100%;
+  filter: drop-shadow(1px 4px 3px rgb(30 20 10 / 0.55));
+}
+.pl-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1.4px solid var(--ink);
+}
+.pl-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pl-photo img.is-whole {
+  padding: 10px;
+  object-fit: contain;
+}
+.pl-photo-swap {
+  position: absolute;
+  inset: 0;
+  background: #dfe6e2;
+  opacity: 0;
+  transition: opacity 220ms;
+}
+.pl-photo-swap.is-shown {
+  opacity: 1;
+}
+.pl-chart figcaption {
+  padding: 5px 0 6px;
+  font-family: var(--font-label);
+  font-size: 15.5px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.pl-hi {
+  font-family: var(--font-hand);
+  font-size: 31px;
+  line-height: 1.12;
+  color: var(--pen);
+  rotate: -2deg;
+}
+.pl-hi strong {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-label);
+  font-size: 0.74em;
+  font-weight: 400;
+  color: var(--ink);
+}
+/* the pages as ports on one course */
+.pl-toc {
+  --dot: 11px;
+  margin-top: 2px;
+}
+.pl-toc li {
+  position: relative;
+  padding-left: 30px;
+}
+.pl-toc li::before {
+  content: '';
+  position: absolute;
+  left: 9.5px;
+  top: 50%;
+  height: 100%;
+  border-left: 2px dashed rgb(156 51 28 / 0.75);
+}
+.pl-toc li:last-child::before {
+  display: none;
+}
+.pl-toc li::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  width: var(--dot);
+  height: var(--dot);
+  translate: 0 -50%;
+  background: var(--sheet);
+  border: 2px solid var(--red);
+  border-radius: 50%;
+}
+.pl-toc li:has(a:hover, a:focus-visible)::after {
+  background: var(--red);
+}
+.pl-toc a {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 3px 2px 5px;
+}
+.pl-toc a:hover .pl-toc-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--red);
+}
+.pl-toc-title {
+  font-family: var(--font-display);
+  font-size: 23.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.pl-toc-note {
+  flex: 1;
+  font-size: var(--t-small);
+  line-height: 1.2;
+  text-align: right;
+  color: var(--quiet);
+}
+.pl-toc-page {
+  width: 1.4em;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.2;
+  text-align: right;
+  color: var(--red);
+}
+
+/* projects */
+.pl-art {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  outline: 1px solid var(--ink);
+}
+.pl-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pl-art figcaption {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 1px 12px 4px;
+  font-family: var(--font-label);
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--ink);
+  background: var(--sheet);
+  box-shadow:
+    0 0 0 1px var(--ink),
+    0 0 0 3px var(--sheet);
+}
+.pl-project {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.pl-checks {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 24px;
+  font-size: calc(var(--t-body) + 0.5px);
+  line-height: 1.3;
+}
+.pl-checks li {
+  display: flex;
+  gap: 12px;
+}
+.pl-box {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  margin-top: 2px;
+  overflow: visible;
+  fill: none;
+  stroke: #3f5474;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pl-tick {
+  stroke: var(--red);
+  stroke-width: 3;
+}
+.pl-page .pl-tick {
+  stroke-dasharray: 1.02;
+  stroke-dashoffset: 1.02;
+  opacity: 0;
+}
+.pl-page.is-current .pl-tick {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 320ms cubic-bezier(0.4, 0, 0.3, 1) calc(60ms + var(--i) * 170ms),
+    opacity 1ms linear calc(60ms + var(--i) * 170ms);
+}
+.pl-project-large {
+  --t-body: 21px;
+  --t-small: 17.5px;
+  --t-label: 19px;
+}
+.pl-project-large .pl-heading {
+  font-size: 62px;
+}
+.pl-project-large .pl-lead {
+  margin-top: 14px;
+  font-size: 25px;
+}
+.pl-project-large .pl-checks {
+  gap: 15px;
+  margin: 30px 0 32px;
+}
+.pl-project-large .pl-stack {
+  margin-bottom: 36px;
+}
+.pl-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+.pl-stack li {
+  padding: 2px 11px 4px;
+  font-size: var(--t-small);
+  line-height: 1.35;
+  color: var(--ink);
+  background: rgb(255 253 246 / 0.6);
+  border: 1px solid rgb(38 58 92 / 0.5);
+  border-radius: 2px;
+}
+.pl-sketch {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 20px;
+  aspect-ratio: 480 / 262;
+  object-fit: cover;
+  border: 1.4px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+}
+.pl-project-small .pl-heading {
+  font-size: 42px;
+}
+.pl-project-small .pl-lead {
+  margin-top: 6px;
+}
+.pl-project-small .pl-checks {
+  gap: 7px;
+  margin: 14px 0 20px;
+}
+
+/* experience */
+.pl-year {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+}
+.pl-calendar {
+  position: relative;
+  margin: 24px 3px 28px;
+  padding-bottom: 14px;
+  background:
+    linear-gradient(90deg, transparent calc(100% - 1px), rgb(38 58 92 / 0.3) 0) 0 0 / 25% 100%,
+    #fbf7ea;
+  outline: 1.4px solid var(--ink);
+  box-shadow:
+    0 0 0 3px var(--sheet),
+    0 0 0 4px var(--ink);
+}
+.pl-years {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 16px;
+  padding-bottom: 6px;
+  /* half years, black and white like the scale of a map */
+  background: linear-gradient(90deg, var(--ink) 50%, #fbf7ea 0) 0 100% / 25% 6px repeat-x;
+  border-bottom: 1.4px solid var(--ink);
+}
+.pl-years span {
+  padding: 8px 12px 6px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--red);
+}
+.pl-strip-row {
+  position: relative;
+  height: 50px;
+}
+.pl-strip {
+  position: absolute;
+  top: 6px;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px 2px;
+  overflow: hidden;
+  font-size: calc(var(--t-small) + 0.5px);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--tone);
+  border: 1.3px solid var(--ink);
+  border-radius: 2px;
+}
+.pl-strip:empty {
+  padding: 0;
+}
+.pl-strip.is-open {
+  border-right: 0;
+  border-radius: 2px 0 0 2px;
+}
+/* one event, not a stretch of time */
+.pl-strip.is-star {
+  min-width: 26px;
+  height: 26px;
+  margin: 5px 0 0 -8px;
+  border: 0;
+  border-radius: 0;
+}
+.is-star {
+  clip-path: polygon(
+    50% 0,
+    57% 32%,
+    85% 15%,
+    68% 43%,
+    100% 50%,
+    68% 57%,
+    85% 85%,
+    57% 68%,
+    50% 100%,
+    43% 68%,
+    15% 85%,
+    32% 57%,
+    0 50%,
+    32% 43%,
+    15% 15%,
+    43% 32%
+  );
+}
+.pl-strip-side {
+  position: absolute;
+  top: 6px;
+  display: grid;
+  align-items: center;
+  height: 36px;
+  padding: 0 10px 2px 8px;
+  font-size: calc(var(--t-small) + 0.5px);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink);
+  /* the calendar line stops behind the words */
+  background: linear-gradient(#fbf7ea, #fbf7ea) 0 50% / calc(100% - 4px) 24px no-repeat;
+}
+.pl-year .pl-stack {
+  margin: 8px 0 0;
+}
+.pl-roles {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+.pl-roles li {
+  position: relative;
+  padding-left: 32px;
+}
+.pl-dot {
+  position: absolute;
+  left: 1px;
+  top: 5px;
+  width: 15px;
+  height: 15px;
+  background: var(--tone);
+  border: 1.4px solid var(--ink);
+  border-radius: 50%;
+}
+.pl-dot.is-star {
+  left: -3px;
+  top: 1px;
+  width: 23px;
+  height: 23px;
+  border: 0;
+  border-radius: 0;
+}
+.pl-period {
+  font-family: var(--font-label);
+  font-size: var(--t-label);
+  line-height: 1.35;
+  color: var(--red);
+}
+.pl-roles h3 {
+  margin: 0 0 3px;
+  font-family: var(--font-display);
+  font-size: 27px;
+  line-height: 1.12;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.pl-roles .pl-text {
+  line-height: 1.36;
+}
+.pl-roles strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* about and contact */
+.pl-about {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+}
+.pl-about .pl-text {
+  margin-top: 12px;
+}
+.pl-facts {
+  margin-top: 22px;
+}
+.pl-facts div {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 12px;
+  align-items: baseline;
+  padding: 7px 0 8px;
+  border-top: 1px solid var(--line);
+}
+.pl-facts div:last-child {
+  padding-bottom: 0;
+}
+.pl-facts dt,
+.pl-address dt {
+  font-family: var(--font-label);
+  font-size: var(--t-label);
+  line-height: 1.3;
+  color: var(--red);
+}
+.pl-facts dd {
+  font-size: var(--t-body);
+  line-height: 1.32;
+}
+.pl-talk {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+}
+.pl-talk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pl-talk-title {
+  font-family: var(--font-display);
+  font-size: 96px;
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.pl-seal {
+  width: 96px;
+  margin-top: 70px;
+  rotate: -8deg;
+  filter: drop-shadow(1px 4px 3px rgb(30 22 14 / 0.45));
+}
+.pl-resume {
+  display: grid;
+  white-space: nowrap;
+  justify-items: center;
+  font-family: var(--font-hand);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--pen);
+}
+.pl-resume img {
+  width: 138px;
+  max-width: none;
+  margin-bottom: 4px;
+  rotate: 4deg;
+  filter: drop-shadow(2px 8px 6px rgb(40 30 18 / 0.45));
+  transition: translate 300ms var(--ease-out);
+}
+.pl-resume:hover img {
+  translate: 0 -5px;
+}
+.pl-resume span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pl-address {
+  margin: 16px 0 22px;
+}
+.pl-address div {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: baseline;
+  padding: 7px 0 8px;
+  border-top: 1px solid var(--line);
+}
+.pl-address dd {
+  font-size: calc(var(--t-body) + 1.5px);
+  line-height: 1.3;
+  color: var(--ink);
+}
+.pl-address a {
+  text-decoration: underline;
+  text-decoration-color: rgb(156 51 28 / 0.55);
+  text-underline-offset: 4px;
+}
+.pl-address a:hover {
+  text-decoration-color: currentColor;
+}
+.pl-talk .btn {
+  padding-inline: 16px;
+}
+.pl-colophon {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  font-size: var(--t-small);
+  line-height: 1.3;
+  color: var(--quiet);
+}
+.pl-colophon a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pl-colophon a:hover {
+  color: var(--ink);
+}
+
+/* ---------------------------- one page at a time, on phones and tablets */
+
+/* the wall reaches down behind the address bar, which comes and goes */
+.pl-one .pl-stage {
+  height: 100lvh;
+}
+/* only with very large type, see `fit` in OnePage.tsx */
+.pl-one .pl-body[style*='auto'] {
+  touch-action: pan-y pinch-zoom;
+}
+.pl-one .pl-board {
+  bottom: auto;
+  height: calc(100svh - 64px);
+}
+.pl-one .pl-stand {
+  aspect-ratio: var(--shape);
+}
+.pl-one .pl-pager {
+  bottom: calc(100lvh - 100svh + 17px);
+}
+.pl-small .pl-pager {
+  bottom: calc(100lvh - 100svh + 13px);
+}
+.pl-one .pl-book {
+  height: var(--ph);
+  transform: none;
+  transform-origin: 50% 50%;
+}
+.pl-one .pl-half-right,
+.pl-one .pl-cover {
+  left: 0;
+  right: 0;
+  top: calc(var(--rim) * -1);
+  bottom: calc(var(--rim) * -1);
+  width: auto;
+}
+.pl-one .pl-half-right {
+  border-radius: 6px;
+}
+/* the tan back, with the stitches that hold it */
+.pl-one .pl-half-right::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--gut) / 2);
+  background:
+    repeating-linear-gradient(#eadfc4 0 6px, transparent 6px 10px) 45% 0 / 1.5px 100% no-repeat,
+    linear-gradient(90deg, rgb(20 10 4 / 0.35), transparent 40% 60%, rgb(20 10 4 / 0.5)),
+    url('../assets/atlas/tan.webp') 0 0 / 210px #7c4a27;
+  border-radius: 6px 0 0 6px;
+}
+.pl-one .pl-cover {
+  transform-origin: calc(var(--gut) / 2) 50%;
+}
+.pl-one .pl-stack-edge i {
+  top: calc(var(--rim) + var(--n) * 0.7px);
+  bottom: calc(var(--rim) - var(--n) * 0.7px);
+  right: calc(var(--rim) - 1px - var(--o));
+  width: var(--pw);
+}
+.pl-one .pl-fold {
+  left: calc(var(--gut) / 2 + 1px);
+}
+.pl-one .pl-page {
+  left: calc(var(--gut) / 2);
+  width: calc(var(--pw) + var(--gut) / 2);
+  height: var(--ph);
+}
+.pl-one .pl-page-end {
+  background: #14233f url('../assets/atlas/night-tall.webp') 50% 50% / cover;
+}
+.pl-one .pl-page-end .pl-frame {
+  display: block;
+  border-image-source: url('../assets/atlas/frame-night.webp');
+}
+.pl-one .pl-title {
+  font-size: 66px;
+}
+.pl-one .pl-tab {
+  left: calc(var(--gut) + var(--pw) - 16px);
+  transform-origin: calc(16px - var(--pw) - var(--gut) / 2) calc(var(--ph) / 2 - var(--y));
+}
+
+/* a phone: 360 to 400 px wide in its own pixels */
+.pl-small {
+  --t-body: 16px;
+  --t-small: 14.5px;
+  --t-label: 15.5px;
+}
+.pl-small .pl-page::before {
+  width: 52px;
+}
+.pl-small .pl-body {
+  inset: 29px 21px 29px 36px;
+}
+.pl-small .pl-page-plate .pl-body {
+  inset: 19px 18px 19px 30px;
+}
+.pl-small .pl-frame {
+  inset: 8px 7px 8px 19px;
+  border-width: 24px;
+  border-image-width: 24px;
+}
+.pl-small .pl-number {
+  left: calc(50% + 6px);
+  bottom: 6px;
+  width: 34px;
+  height: 12px;
+  font-size: 14px;
+  line-height: 10px;
+}
+.pl-small .pl-corner::before {
+  width: 20px;
+  height: 20px;
+}
+.pl-small .pl-stack-edge i {
+  --o: calc(var(--n) * 1.2px);
+}
+.pl-small .pl-tab,
+.is-shut.pl-small .pl-tab {
+  width: 33px;
+  translate: none;
+}
+.pl-small .btn {
+  height: 44px;
+  padding: 0 14px 2px;
+  font-size: 16.5px;
+  gap: 7px;
+}
+.pl-small .pl-actions {
+  gap: 9px;
+}
+.pl-small .pl-heading {
+  font-size: 38px;
+}
+.pl-small .pl-lead {
+  margin-top: 6px;
+  font-size: 18px;
+  line-height: 1.34;
+}
+.pl-small .pl-title {
+  margin-bottom: 16px;
+  font-size: calc(var(--pw) * 0.122);
+}
+.pl-small .pl-hello .pl-text {
+  font-size: 17px;
+}
+.pl-small .pl-hello .btn {
+  padding-inline: 12px;
+}
+.pl-small .pl-index-top {
+  gap: 14px;
+  margin-bottom: 8px;
+}
+.pl-small .pl-chart {
+  width: 128px;
+  padding: 6px 6px 0;
+}
+.pl-small .pl-chart figcaption {
+  padding: 3px 0 4px;
+  font-size: 11.5px;
+}
+.pl-small .pl-hi {
+  font-size: 22px;
+}
+.pl-small .pl-toc {
+  --dot: 9px;
+  display: grid;
+  flex: 1;
+  grid-auto-rows: 1fr;
+}
+.pl-small .pl-toc li {
+  padding-left: 20px;
+}
+.pl-small .pl-toc li::before {
+  left: 4.5px;
+}
+.pl-small .pl-toc li::after {
+  left: 1px;
+}
+.pl-small .pl-toc a {
+  align-items: center;
+  height: 100%;
+  min-height: 38px;
+  padding: 0;
+  gap: 6px;
+}
+.pl-small .pl-toc-title {
+  font-size: calc(var(--pw) * 0.057);
+}
+.pl-small .pl-toc-note {
+  font-size: 14px;
+}
+.pl-small .pl-toc-page {
+  font-size: 17px;
+}
+.pl-small .pl-project-large {
+  --t-body: 17px;
+  --t-small: 15px;
+  --t-label: 15.5px;
+}
+.pl-small .pl-project-large .pl-heading {
+  font-size: 38px;
+}
+.pl-small .pl-project-large .pl-lead {
+  margin-top: 6px;
+  font-size: 18.5px;
+}
+.pl-small .pl-project-large .pl-checks {
+  gap: 9px;
+  margin: 16px 0 18px;
+}
+.pl-small .pl-project-large .pl-stack {
+  margin-bottom: 20px;
+}
+.pl-small .pl-checks {
+  gap: 9px;
+  margin: 16px 0 18px;
+}
+.pl-small .pl-checks li {
+  gap: 9px;
+}
+.pl-small .pl-box {
+  width: 17px;
+  height: 17px;
+}
+.pl-small .pl-stack {
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.pl-small .pl-stack li {
+  padding: 1px 8px 3px;
+}
+.pl-tight .pl-project .pl-stack {
+  display: none; /* the details window has it */
+}
+.pl-small .pl-art figcaption {
+  left: 9px;
+  bottom: 9px;
+  font-size: 14px;
+}
+.pl-small .pl-sketch {
+  margin-bottom: 14px;
+  outline-offset: 2px;
+}
+.pl-small .pl-project-small .pl-heading {
+  font-size: 32px;
+}
+.pl-small .pl-project-small .pl-checks {
+  gap: 7px;
+  margin: 12px 0 16px;
+}
+.pl-small .pl-calendar {
+  margin: 16px 3px 18px;
+  padding-bottom: 8px;
+}
+.pl-small .pl-years {
+  margin-bottom: 8px;
+}
+.pl-small .pl-years span {
+  padding: 6px 8px 5px;
+  font-size: 17px;
+}
+.pl-small .pl-strip-row {
+  height: 42px;
+}
+.pl-small .pl-strip,
+.pl-small .pl-strip-side {
+  top: 5px;
+  height: 31px;
+  padding-inline: 7px;
+  font-size: 14px;
+}
+.pl-small .pl-strip:empty {
+  padding: 0;
+}
+.pl-small .pl-strip.is-star {
+  min-width: 22px;
+  height: 22px;
+}
+.pl-small .pl-roles {
+  gap: 10px;
+}
+.pl-small .pl-roles li {
+  padding-left: 24px;
+}
+.pl-small .pl-dot {
+  left: 0;
+  top: 4px;
+  width: 13px;
+  height: 13px;
+}
+.pl-small .pl-dot.is-star {
+  left: -3px;
+  top: 1px;
+  width: 19px;
+  height: 19px;
+}
+.pl-small .pl-roles h3 {
+  font-size: 22px;
+}
+.pl-small .pl-about .pl-text {
+  margin-top: 8px;
+}
+.pl-small .pl-facts {
+  margin-top: 14px;
+}
+.pl-small .pl-facts div {
+  grid-template-columns: 96px 1fr;
+  gap: 8px;
+  padding: 6px 0 7px;
+}
+.pl-small .pl-talk-title {
+  font-size: 66px;
+}
+.pl-small .pl-seal {
+  width: 50px;
+  margin-top: 44px;
+}
+.pl-small .pl-resume {
+  font-size: 17.5px;
+}
+.pl-small .pl-resume img {
+  width: 80px;
+}
+.pl-small .pl-address {
+  margin: 8px 0 14px;
+}
+.pl-small .pl-address div {
+  grid-template-columns: 70px 1fr;
+}
+.pl-small .pl-address dd {
+  font-size: 16.5px;
+}
+.pl-small .pl-talk .pl-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.pl-small .pl-talk .btn-primary {
+  grid-column: span 2;
+}
+.pl-small .pl-colophon {
+  margin-top: 12px;
+}
+/* a tall phone: larger type instead of empty paper */
+.pl-roomy .pl-project-large {
+  --t-body: 18.5px;
+  --t-small: 16.5px;
+  --t-label: 17px;
+}
+.pl-roomy .pl-project-large .pl-heading {
+  font-size: 41px;
+}
+.pl-roomy .pl-project-large .pl-lead {
+  margin-top: 12px;
+  font-size: 22px;
+}
+.pl-roomy .pl-project-large .pl-checks {
+  gap: 15px;
+  margin: 26px 0 28px;
+}
+.pl-roomy .pl-project-large .pl-stack {
+  gap: 8px;
+  margin-bottom: 30px;
+}
+.pl-roomy .pl-project-small {
+  --t-body: 17.5px;
+}
+.pl-roomy .pl-project-small .pl-heading {
+  margin-top: 2px;
+  font-size: 34px;
+}
+.pl-roomy .pl-project-small .pl-lead {
+  font-size: 20px;
+}
+.pl-roomy .pl-project-small .pl-checks {
+  gap: 11px;
+  margin: 18px 0 24px;
+}
+.pl-roomy .pl-project-small .pl-sketch {
+  margin-bottom: 24px;
+}
+.pl-roomy .pl-year {
+  --t-small: 16px;
+}
+.pl-roomy .pl-heading {
+  font-size: 42px;
+}
+.pl-roomy .pl-calendar {
+  margin: 24px 3px 30px;
+}
+.pl-roomy .pl-strip-row {
+  height: 48px;
+}
+.pl-roomy .pl-talk-title {
+  font-size: 70px;
+}
+.pl-roomy .pl-address {
+  margin: 20px 0 24px;
+}
+.pl-roomy .pl-address div {
+  padding: 10px 0 11px;
+}
+/* half as much on a page leaves room for larger type */
+.pl-split .pl-roles .pl-text,
+.pl-split .pl-about .pl-text,
+.pl-split .pl-facts dd {
+  font-size: 17.5px;
+  line-height: 1.42;
+}
+.pl-split .pl-roles h3 {
+  font-size: 25px;
+}
+.pl-split .pl-facts {
+  margin-top: 0;
+}
+.pl-tight .pl-index-top {
+  margin-bottom: 4px;
+}
+.pl-tight .pl-chart {
+  width: 92px;
+}
+.pl-tight .pl-chart figcaption,
+.pl-tight .pl-index > .pl-inside {
+  display: none;
+}
+.pl-tight .pl-chart {
+  padding-bottom: 6px;
+}
+.pl-tight .pl-toc a {
+  min-height: 34px;
+}
+.pl-tight .pl-talk-title {
+  font-size: 54px;
+}
+.pl-tight .pl-resume img {
+  width: 66px;
+}
+.pl-tight .pl-address div {
+  padding: 4px 0 5px;
+}
+.pl-tight .pl-project-small .pl-sketch {
+  width: 86%;
+}
+
+/* ------------------------------------- the same paper as one long column */
+
+.pl-long {
+  position: relative;
+  padding: 84px 12px 20px;
+}
+.pl-long .pl-desk {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+.pl-pad {
+  --t-body: 17px;
+  --t-small: 15.5px;
+  position: relative;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 12px;
+  background: url('../assets/atlas/leather.webp') 0 0 / 210px #182a49;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 4px #13233f,
+    inset 0 0 0 5.2px #aab6c4,
+    0 22px 36px -12px rgb(16 8 3 / 0.85);
+}
+.pl-sheet {
+  position: relative;
+  scroll-margin-top: 78px;
+  padding: 40px 28px;
+  background: var(--sheet) url('../assets/atlas/chart.webp') 0 0 / 256px;
+  box-shadow: 0 0 0 0.5px rgb(60 48 30 / 0.55);
+}
+.pl-pad .pl-sheet + .pl-sheet,
+.pl-pad > * + * {
+  border-top: 1.4px solid var(--ink);
+}
+.pl-sheet-night {
+  background: #14233f url('../assets/atlas/night-tall.webp') 50% 50% / cover;
+}
+.pl-pad .pl-heading {
+  font-size: clamp(38px, 11vw, 54px);
+}
+.pl-pad .pl-title {
+  font-size: clamp(38px, 11.4vw, 72px);
+}
+.pl-pad .pl-toc-page,
+.pl-pad .pl-art figcaption {
+  display: none;
+}
+.pl-pad .pl-toc-title {
+  font-size: min(23.5px, 5.4vw);
+}
+.pl-pad .pl-toc-note {
+  white-space: nowrap;
+}
+.pl-pad .pl-toc a {
+  align-items: center;
+  min-height: 46px;
+}
+.pl-pad .pl-art {
+  height: auto;
+  margin-bottom: 26px;
+  aspect-ratio: 480 / 300;
+}
+.pl-pad .pl-roles {
+  gap: 20px;
+  margin-top: 30px;
+}
+.pl-pad .pl-talk-title {
+  font-size: clamp(54px, 18vw, 110px);
+}
+.pl-pad .pl-resume {
+  font-size: clamp(16px, 4.8vw, 24px);
+}
+.pl-pad .pl-resume img {
+  width: clamp(90px, 26vw, 150px);
+}
+.pl-pad .pl-seal {
+  width: clamp(38px, 12vw, 96px);
+}
+.pl-pad .pl-address dd {
+  font-size: clamp(15px, 4.4vw, 19px);
+}
+.pl-pad .pl-address div {
+  grid-template-columns: 78px 1fr;
+}
+.pl-pad .pl-facts div {
+  grid-template-columns: 100px 1fr;
+}
+
+@media (max-width: 979px) {
+  .pl-board {
+    --air: clamp(20px, 3.4svh, 40px);
+    max-width: 720px;
+    padding-inline: 16px;
+    --em: min(1.12vw, 1.3svh);
+  }
+  .pl-board-top {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pl-intro {
+    align-self: flex-start;
+    padding: 0 4px;
+  }
+  .pl-intro-name {
+    font-size: clamp(48px, min(16vw, 12svh), 116px);
+  }
+  .pl-ledge {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    padding-top: 2.4svh;
+  }
+  .pl-stand {
+    height: calc(100% - 14px);
+  }
+  .pl-peg-ticket {
+    display: none;
+  }
+  .pl-cue {
+    right: calc(100% + 4px);
+  }
+}
+@media (max-width: 639px) {
+  .pl-board {
+    --em: min(2.05vw, 1.05svh);
+  }
+  /* three objects are enough here; the menu has the rest */
+  .pl-peg-compass,
+  .pl-peg-ticket,
+  .pl-peg-resume {
+    display: none;
+  }
+  .pl-pegs-room {
+    margin: 0 -14px;
+    padding-top: 58px;
+  }
+  .pl-pegs .pl-chip {
+    padding-inline: 0.6em;
+    font-size: clamp(13px, 3.9vw, 16px);
+  }
+  .pl-intro .pl-chip {
+    font-size: clamp(13px, 4.1vw, 17px);
+  }
+  .pl-cue {
+    right: auto;
+    left: 50%;
+    bottom: -58px;
+    translate: -50% 0;
+    font-size: 20px;
+  }
+}
+@media (max-width: 480px) {
+  .pl-pad .pl-strip,
+  .pl-pad .pl-strip-side {
+    padding-inline: 5px;
+    font-size: clamp(11.5px, 3.5vw, 14px);
+  }
+  .pl-pad .pl-strip:empty {
+    padding: 0;
+  }
+  .pl-pad .pl-sheet {
+    padding-inline: 20px;
+  }
+  .pl-pad .btn {
+    height: 46px;
+    padding-inline: 13px;
+    font-size: 16.5px;
+  }
+  .pl-pad .pl-actions {
+    gap: 9px;
+  }
+  .pl-pad .pl-talk .pl-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .pl-pad .pl-talk .btn-primary {
+    grid-column: span 2;
+  }
+  .pl-pad .pl-chart {
+    width: 150px;
+  }
+  .pl-pad .pl-chart figcaption {
+    font-size: 12.5px;
+  }
+  .pl-pad .pl-hi {
+    font-size: 25px;
+  }
+}
+@media (max-width: 350px) {
+  .pl-pad .pl-index-top {
+    gap: 14px;
+  }
+  .pl-pad .pl-chart {
+    width: 112px;
+  }
+  .pl-pad .pl-chart figcaption {
+    font-size: 10.5px;
+  }
+  .pl-pad .pl-hi {
+    font-size: 21px;
+  }
+  .pl-pad .pl-toc-note {
+    display: none;
+  }
+  .pl-pad .pl-toc-title {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-swing {
+    animation: none;
+  }
+  .pl-page .pl-tick,
+  .pl-page.is-current .pl-tick,
+  .pl-photo-swap,
+  .pl-resume img,
+  .pl-stack-edge i,
+  .pl-corner::before {
+    transition: none;
+  }
+}

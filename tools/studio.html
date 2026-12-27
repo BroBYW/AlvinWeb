@@ -1,0 +1,76 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: 'Fell'; src: url(/site/node_modules/@fontsource/im-fell-double-pica/files/im-fell-double-pica-latin-400-normal.woff2) }
+  @font-face { font-family: 'Fell SC'; src: url(/site/node_modules/@fontsource/im-fell-english-sc/files/im-fell-english-sc-latin-400-normal.woff2) }
+</style>
+<script type="importmap">
+  { "imports": {
+    "three": "/lib/node_modules/three/build/three.module.js",
+    "three/addons/": "/lib/node_modules/three/examples/jsm/",
+    "three/examples/jsm/": "/lib/node_modules/three/examples/jsm/",
+    "three-mesh-bvh": "/lib/node_modules/three-mesh-bvh/build/index.module.js",
+    "three-gpu-pathtracer": "/lib/node_modules/three-gpu-pathtracer/build/index.module.js"
+  } }
+</script>
+<script type="module">
+  import * as THREE from 'three'
+  import { WebGLPathTracer } from 'three-gpu-pathtracer'
+  import { build, studio } from './scene.js'
+
+  const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src })
+  const A = '/site/src/assets/atlas/'
+
+  window.shoot = async ({ name, scale = 60, samples = 80, limit = 140000 }) => {
+    const book = name.startsWith('atlas')
+    await Promise.all(['40px Fell', '40px "Fell SC"'].map((f) => document.fonts.load(f)))
+    const [resume, leather, tan, leatherN, kraft, paperT] = await Promise.all(['/lib/alvin-resume.png', A + 'leather.webp', A + 'tan.webp', '/lib/leather-normal.png', A + 'kraft.webp', A + 'chart.webp'].map(load))
+    const borneo = await (await fetch('/site/tools/data/borneo.json')).json()
+    const skins = name.startsWith('atlas') ? Object.fromEntries(await Promise.all([['skin', 'map'], ['skinMR', 'mr'], ['skinN', 'n']].map(async ([k, t]) => [k, await load(`/lib/${name}-${t}.png`)]))) : {}
+    const font = await (await fetch('/lib/node_modules/three/examples/fonts/gentilis_bold.typeface.json')).json()
+    const { root, box } = build(name, { ...skins, font, borneo, resume, leather, tan, leatherN, kraft, paperT })
+    const [x0, x1, y0, y1] = box
+    const W = x1 - x0, H = y1 - y0
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: true })
+    renderer.setSize(Math.round(W * scale), Math.round(H * scale), false)
+    renderer.toneMapping = THREE.NeutralToneMapping
+    renderer.toneMappingExposure = book ? 1.08 : 0.92
+    renderer.setClearColor(0, 0)
+    const scene = new THREE.Scene()
+    scene.environment = studio(book)
+    scene.background = null
+    scene.add(root)
+    // long lens, straight on
+    const D = 90
+    const cam = new THREE.PerspectiveCamera((Math.atan(H / 2 / D) * 360) / Math.PI, W / H, 1, 300)
+    cam.position.set((x0 + x1) / 2, (y0 + y1) / 2, D)
+    cam.updateMatrixWorld()
+    scene.updateMatrixWorld(true)
+    const pt = new WebGLPathTracer(renderer)
+    pt.bounces = book ? 3 : 5
+    pt.filterGlossyFactor = 0.35
+    pt.tiles.set(1, 1)
+    pt.textureSize.set(2048, 2048)
+    pt.renderDelay = 0
+    pt.fadeDuration = 0
+    pt.minSamples = 1
+    pt.rasterizeScene = false
+    pt.dynamicLowRes = false
+    pt.setScene(scene, cam)
+    const c0 = performance.now()
+    pt.renderSample()
+    renderer.getContext().finish()
+    const compile = Math.round(performance.now() - c0)
+    const t0 = performance.now()
+    while (pt.samples < samples) {
+      pt.renderSample()
+      if (performance.now() - t0 > limit) break
+      await new Promise((r) => setTimeout(r, 0))
+    }
+    const url = renderer.domElement.toDataURL('image/png')
+    const out = { url, w: W, h: H, samples: Math.round(pt.samples), ms: Math.round(performance.now() - t0), compile }
+    renderer.dispose()
+    return out
+  }
+  window.ready = true
+</script>
